@@ -30,10 +30,11 @@ import soundfile as sf
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from server import rerank  # noqa: E402
+from server import modelpaths, rerank  # noqa: E402
 from server.lanes import LocalIndex  # noqa: E402
 
-DATA = ROOT / "index" / "data"
+DATA = modelpaths.resolve("index-data", "INDEX_DIR", ROOT / "index" / "data")
+AUDIO = modelpaths.resolve("demo-audio", "AUDIO_DIR", ROOT / "eval" / "audio")
 QFILE = ROOT / "index" / "questions_local.jsonl"
 TRACES = ROOT / "sim" / "data" / "ear_traces"
 import os  # noqa: E402
@@ -120,7 +121,7 @@ def main():
     ids = [d.id for d in idx.docs]
     lex = rerank.lexicon(idx)
     V = Vecs()
-    wavs = {q["id"]: load_wav(ROOT / "eval" / "audio" / q["file"]) for q in qs}
+    wavs = {q["id"]: load_wav(AUDIO / q["file"]) for q in qs}
     t = time.perf_counter()
     qa = {q["id"]: V.audio(q["file"], wavs[q["id"]]) for q in qs}
     audio_ms = (time.perf_counter() - t) * 1000 / len(qs)
